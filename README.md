@@ -2,7 +2,7 @@
 
 > 🛟 **Need help or found a bug?** Get support at [support.doodesch.de/questchains](https://support.doodesch.de/questchains).
 
-![Quest Chains - You decide which quest comes first](assets/brand/banner.png)
+![Quest Chains - One quest waits for another](assets/brand/banner.png)
 
 The game already runs the quests of one quest giver in order. Quest Chains adds the missing part: a quest can wait for a quest of a different quest giver, and level-ups no longer delete quests your visitors are working on.
 
