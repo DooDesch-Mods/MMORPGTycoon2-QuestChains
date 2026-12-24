@@ -19,7 +19,7 @@ Rules are saved with each world. **Keep quests after a level-up** and **Never re
 
 ## Install
 
-Requires Windows x64, the Steam version of MMORPG Tycoon 2 and [MT2 Mod Framework](https://www.nexusmods.com/mmorpgtycoon2/mods/25) 0.7.2 or later.
+Requires Windows x64, the Steam version of MMORPG Tycoon 2 and [MT2 Mod Framework](https://www.nexusmods.com/mmorpgtycoon2/mods/25) 0.8.0 or later.
 
 1. Install MT2 Mod Framework.
 2. Install the ZIP of [Quest Chains](https://www.nexusmods.com/mmorpgtycoon2/mods/34) with the [Vortex extension](https://www.nexusmods.com/site/mods/2465), or put the folder `doodesch.quest-chains` into `mods` in your Framework profile.
@@ -27,15 +27,17 @@ Requires Windows x64, the Steam version of MMORPG Tycoon 2 and [MT2 Mod Framewor
 
 ## Make a chain
 
-1. Open **Mods...** in the game menu, select **Quest Chains** and choose **Open Quest Chains**.
-2. Click the quest giver in the world whose quest has to wait. The window follows your selection. You can also choose the giver in the list.
+1. Click the quest giver in the world whose quest has to wait, and open the **Quests** tab.
+2. Choose **Quest Chains...** below the quest list. While the window is open, it follows the giver you click in the world.
 3. Choose **Wait for a quest** on that quest, then pick the quest that comes first. A click on another quest giver in the world shows only the quests of that giver.
 
 **Stop waiting** removes the condition. The quest itself stays.
 
+For a list of all chains and quest givers, choose **Back** in the window, or open **Mods...**, select **Quest Chains** and choose **Open Quest Chains**.
+
 The list leaves out every quest that would close a circle, because then nobody could start either quest.
 
-![The window shows the quests of the giver selected in the world](assets/screenshots/giver.png)
+![The Quests tab of a quest giver with the Quest Chains button](assets/screenshots/quests-tab.png)
 
 ![Overview of the quests that wait for another giver](assets/screenshots/chains.png)
 
@@ -49,7 +51,7 @@ The list leaves out every quest that would close a circle, because then nobody c
 - Visitors keep quests they already have when you add a rule.
 - Quest Chains works in singleplayer worlds. It switches itself off in a co-op session.
 - To remove the mod, close the game and delete the folder `doodesch.quest-chains`. Your world still loads.
-- Chains stay in the save while Quest Chains is off or removed. This needs MT2 Mod Framework 0.7.4 or later; older versions drop them when you save.
+- Chains stay in the save while Quest Chains is off or removed.
 
 ## Build
 

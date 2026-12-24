@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.0
+
+Requires MT2 Mod Framework 0.8.0.
+
+### Added
+
+- The Quests tab of a quest giver shows which of its quests wait for another giver. The button **Quest Chains...** below opens the window at this giver.
+
+### Changed
+
+- Each quest in the window takes two lines instead of three.
+
 ## 0.1.1
 
 ### Changed

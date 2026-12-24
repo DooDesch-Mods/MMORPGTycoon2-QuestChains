@@ -251,6 +251,8 @@ uint64_t next_check = 0, next_report = 0;
 std::string last_failure, last_report, search, pick_search;
 void *selected_giver = nullptr, *picking = nullptr;
 void* world_selection = nullptr;  // the quest giver that the player selected in the game
+bool tab_added = false, tab_rows = false;  // rows exist in the Quests tab of the game; they work in this world
+Json tab_state;
 
 Json request(const char* operation, const Json& arguments) {
     static std::vector<char> output(4 * 1024 * 1024);  // the smallest buffer the framework accepts
@@ -337,7 +339,7 @@ void install() {
             const std::string cause = receipt.cause;
             uninstall();
             throw std::runtime_error(std::string("Hook ") + hook.target + " refused: " + std::to_string(result) +
-                                     (result == MT2FW_MT2_UNAVAILABLE ? ", install MT2 Mod Framework 0.7.2 or later " : " ") + cause);
+                                     (result == MT2FW_MT2_UNAVAILABLE ? ", install MT2 Mod Framework 0.8.0 or later " : " ") + cause);
         }
         hook.enabled = true;
         added = true;
@@ -591,7 +593,6 @@ void quest_editor(Json& children, const Quest& quest) {
     const auto* const rule = rule_of(quest.object);
     const bool chained = rule && rule->after;
     const int level = rule ? useful_level(rule->min_level, quest.low, quest.high) : 0;
-    children.push_back(label(std::to_string(quest.place.slot + 1) + ". " + title(quest.place) + " (" + levels(quest) + ")"));
     std::string opens = "No condition";
     if (chained) {
         opens = std::string(quest.place.slot ? "Follows the quest above and waits for: " : "Waits for: ") + title(rule->after->place) + " from " + name_or(rule->after->place.giver, "Unnamed giver");
@@ -600,20 +601,23 @@ void quest_editor(Json& children, const Quest& quest) {
         opens = "Follows the quest above";
     }
     if (level) opens += ", from level " + std::to_string(level);
-    children.push_back(label(opens, chained || level ? "success" : "muted"));
     const auto action = [&](const char* name, const char* text, double width, bool enabled = true) {
         auto result = button(id_of(name, quest.object), text, width);
         result["disabled"] = !enabled;
         return result;
     };
-    auto actions = Json::array({action("pick", chained ? "Wait for another quest" : "Wait for a quest", 230)});
-    if (chained) actions.push_back(action("free", "Stop waiting", 150));
+    // Each quest takes two lines, so the usual five quests of a giver fit without scrolling.
+    auto head = Json::array({label(std::to_string(quest.place.slot + 1) + ". " + title(quest.place) + " (" + levels(quest) + ")")});
+    if (chained) head.push_back(action("free", "Stop waiting", 150));
+    head.push_back(action("pick", chained ? "Wait for another quest" : "Wait for a quest", 230));
+    children.push_back(row_of(std::move(head)));
+    auto state = Json::array({label(opens, chained || level ? "success" : "muted")});
     // The target sets the level range, so a quest for a single level has nothing to choose.
     if (quest.low < quest.high) {
-        actions.push_back(action("less", "Start level -", 140, level > 0));
-        actions.push_back(action("more", "Start level +", 140, std::max(level, quest.low) < quest.high));
+        state.push_back(action("less", "Start level -", 140, level > 0));
+        state.push_back(action("more", "Start level +", 140, std::max(level, quest.low) < quest.high));
     }
-    children.push_back(row_of(std::move(actions)));
+    children.push_back(state.size() == 1 ? std::move(state[0]) : row_of(std::move(state)));
     children.push_back({{"type", "separator"}});
 }
 void quest_page(Json& children) {
@@ -692,7 +696,45 @@ void click(const std::string& id) {
     }
     std::erase_if(rules, [](const Rule& rule) { return !rule.after && !rule.min_level; });
 }
+// Which quests of a giver wait for another giver, by their number in the list of the game.
+std::string waiting_quests(uint64_t giver_uid) {
+    std::string numbers;
+    size_t count = 0;
+    for (const auto& quest : quests) {
+        const auto* const rule = quest.giver_uid == giver_uid ? rule_of(quest.object) : nullptr;
+        if (!rule || !rule->after || !quest_at(rule->after->object)) continue;
+        numbers += (count++ ? ", " : "") + std::to_string(quest.place.slot + 1);
+    }
+    if (!count) return "No quest waits for another giver";
+    return (count == 1 ? "Quest " + numbers + " waits" : "Quests " + numbers + " wait") + " for another giver";
+}
+// A status line and a button in the Quests tab of the game. The tab has room for three rows of a mod, so the
+// quests themselves are changed in the window of this mod.
+void quests_tab() {
+    if (!tab_rows) return;
+    try {
+        const auto shown = request("ui.rows", {{"place", "npc.quests"}, {"rows", tab_state}});
+        if (!shown.at("available").get<bool>()) {
+            tab_rows = false;
+            return log("warn", "The Quests tab of the game differs. Open Quest Chains from the Mods window.");
+        }
+        if (!shown.at("visible").get<bool>()) return;
+        const auto uid = std::stoull(shown.at("uid").get<std::string>());
+        const auto quest = std::find_if(quests.begin(), quests.end(), [&](const Quest& row) { return row.giver_uid == uid; });
+        const bool usable = !blocked && quest != quests.end();
+        tab_state = {{"state", {{"visible", usable}, {"text", usable ? waiting_quests(uid) : ""}}}, {"open", {{"visible", usable}}}};
+        if (!usable || shown.at("clicked").empty()) return;
+        window_open = true;
+        picking = nullptr;
+        selected_giver = world_selection = quest->giver;
+        log("info", "Opened from the Quests tab of " + quest->place.giver);
+    } catch (const std::exception& error) {
+        tab_rows = false;
+        log("error", std::string("Quests tab: ") + error.what());
+    }
+}
 void MT2FW_CALL on_render(void*, const char*, size_t) {
+    if (world_open) quests_tab();
     try {
         if (request("ui.app", {{"id", "main"}, {"title", "Quest Chains"}}).at("open_requested").get<bool>()) {
             window_open = true;
@@ -753,6 +795,8 @@ void close_world() {
 void MT2FW_CALL on_world_leave(void*, const char*, size_t) { close_world(); }
 void MT2FW_CALL on_world_ready(void*, const char*, size_t) {
     last_failure.clear();
+    tab_rows = tab_added;
+    tab_state = {{"state", {{"visible", false}}}, {"open", {{"visible", false}}}};
     try {
         load_rules();
         world_open = true;
@@ -783,6 +827,9 @@ extern "C" MT2FW_EXPORT int MT2FW_CALL MT2FW_PluginLoad(const MT2FW_Host* api) {
     try {
         request("config.define", {{"key", "keep_quests"}, {"schema", {{"type", "boolean"}, {"default", true}, {"label", "Keep quests after a level-up"}}}});
         request("config.define", {{"key", "quests_once"}, {"schema", {{"type", "boolean"}, {"default", true}, {"label", "Never repeat a finished quest"}}}});
+        tab_added = request("ui.add_rows", {{"place", "npc.quests"}, {"rows", {{{"id", "state"}, {"type", "text"}},
+                                                                                 {{"id", "open"}, {"type", "button"}, {"text", "Quest Chains..."}}}}}).get<bool>();
+        if (!tab_added) log("warn", "Other mods use all rows of the Quests tab. Open Quest Chains from the Mods window.");
         subscriptions[0] = host->subscribe(host->context, "update", on_update, nullptr);
         subscriptions[1] = host->subscribe(host->context, "render", on_render, nullptr);
         subscriptions[2] = host->subscribe(host->context, "world_ready", on_world_ready, nullptr);
