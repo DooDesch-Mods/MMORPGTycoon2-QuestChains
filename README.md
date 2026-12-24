@@ -22,7 +22,7 @@ Rules are saved with each world. **Keep quests after a level-up** and **Never re
 Requires Windows x64, the Steam version of MMORPG Tycoon 2 and [MT2 Mod Framework](https://www.nexusmods.com/mmorpgtycoon2/mods/25) 0.7.2 or later.
 
 1. Install MT2 Mod Framework.
-2. Install the Quest Chains ZIP with the [Vortex extension](https://www.nexusmods.com/site/mods/2465), or put the folder `doodesch.quest-chains` into `mods` in your Framework profile.
+2. Install the ZIP of [Quest Chains](https://www.nexusmods.com/mmorpgtycoon2/mods/34) with the [Vortex extension](https://www.nexusmods.com/site/mods/2465), or put the folder `doodesch.quest-chains` into `mods` in your Framework profile.
 3. Start the game and load a world.
 
 ## Make a chain

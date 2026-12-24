@@ -1,0 +1,1 @@
+Make a quest wait for a quest of another quest giver, and stop level-ups from deleting your visitors' quests. Needs MT2 Mod Framework 0.7.2.
