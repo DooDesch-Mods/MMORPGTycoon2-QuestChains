@@ -35,6 +35,10 @@ Requires Windows x64, the Steam version of MMORPG Tycoon 2 and [MT2 Mod Framewor
 
 The list leaves out every quest that would close a circle, because then nobody could start either quest.
 
+![The window shows the quests of the giver selected in the world](assets/screenshots/giver.png)
+
+![Overview of the quests that wait for another giver](assets/screenshots/chains.png)
+
 ![Visitors gather around a quest giver](assets/screenshots/scene.png)
 
 ## Good to know

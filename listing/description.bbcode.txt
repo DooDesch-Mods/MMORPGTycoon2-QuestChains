@@ -7,6 +7,8 @@ You plan a quest line, and your visitors take the quests in any order they like.
 
 [img]https://raw.githubusercontent.com/DooDesch-Mods/MMORPGTycoon2-QuestChains/main/assets/screenshots/scene.png[/img]
 
+[img]https://raw.githubusercontent.com/DooDesch-Mods/MMORPGTycoon2-QuestChains/main/assets/screenshots/giver.png[/img]
+
 [size=5][b]What it does[/b][/size]
 [list]
 [*][b]Chains between quest givers:[/b] a quest opens only after the visitor finished a quest of another giver, also in another region.
@@ -44,7 +46,7 @@ By hand: extract the folder [font=Courier New]doodesch.quest-chains[/font] into 
 [list]
 [*]Chains are saved with each world. They stay in the save while the mod is off or removed. This needs Framework 0.7.4 or newer; older versions drop them when you save.
 [*]For singleplayer worlds. The mod switches itself off in a co-op session.
-[*][b]Not tested in the game yet:[/b] the new window of version 0.1.1.
+[*][b]Not tested in the game yet:[/b] the Start level buttons, and filtering the list by a click on a giver while you pick a quest.
 [/list]
 
 [size=5][b]Uninstall[/b][/size]
