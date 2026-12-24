@@ -1,0 +1,56 @@
+[size=6][b]Quest Chains[/b][/size]
+You plan a quest line, and your visitors take the quests in any order they like. Then they level up and lose the quest they were working on. This mod fixes both.
+
+🛟 [b]Need help or found a bug?[/b] Get support at [url=https://support.doodesch.de/questchains]support.doodesch.de/questchains[/url].
+
+[url=https://mods.doodesch.de][img]https://mods.doodesch.de/img/badge.png[/img][/url]
+
+[img]https://raw.githubusercontent.com/DooDesch-Mods/MMORPGTycoon2-QuestChains/main/assets/screenshots/scene.png[/img]
+
+[size=5][b]What it does[/b][/size]
+[list]
+[*][b]Chains between quest givers:[/b] a quest opens only after the visitor finished a quest of another giver, also in another region.
+[*][b]Start level:[/b] a quest can open later inside its level range.
+[*][b]Level-ups keep quests:[/b] visitors finish what they started, even when they level past it.
+[*][b]No repeats:[/b] visitors remember the quests they finished.
+[/list]
+The last two apply to all quests in your world. Both are on by default. You can switch them off in the settings of Quest Chains in the Mods window.
+
+You still edit names, targets and rewards in the [b]Quests[/b] tab of the giver.
+
+[size=5][b]Requirements[/b][/size]
+[list]
+[*]MMORPG Tycoon 2 game build 26719430 on Steam (Windows x64)
+[*][url=https://www.nexusmods.com/mmorpgtycoon2/mods/25]MT2 Mod Framework[/url] 0.7.2 or newer
+[/list]
+
+[size=5][b]Installation[/b][/size]
+[list=1]
+[*]Close the game. Install the [url=https://www.nexusmods.com/site/mods/2465]MMORPG Tycoon 2 Vortex Extension[/url] and the Framework Runtime.
+[*]Install Quest Chains through Vortex, enable it and deploy.
+[*]Start the game through Steam and load a world.
+[/list]
+By hand: extract the folder [font=Courier New]doodesch.quest-chains[/font] into [font=Courier New]mods[/font] in your Framework profile.
+
+[size=5][b]Usage[/b][/size]
+[list=1]
+[*]Open [b]Mods...[/b], select [b]Quest Chains[/b] and choose [b]Open Quest Chains[/b].
+[*]Click the quest giver in your world whose quest has to wait. The window follows your selection.
+[*]Choose [b]Wait for a quest[/b] on that quest, then pick the quest that comes first.
+[/list]
+[b]Stop waiting[/b] removes the chain, the quest itself stays. A closed quest also holds back the quests below it at the same giver. A visitor who is too high for the first quest skips it.
+
+[size=5][b]Compatibility[/b][/size]
+[list]
+[*]Chains are saved with each world. If you save the world while the mod is off or removed, its chains are lost. A fix comes with Framework 0.7.4.
+[*]For singleplayer worlds. The mod switches itself off in a co-op session.
+[*][b]Not tested in the game yet:[/b] the new window of version 0.1.1.
+[/list]
+
+[size=5][b]Uninstall[/b][/size]
+Close the game, remove the mod in Vortex and deploy. Your world still loads, but its chains are lost when you save it.
+
+[size=5][b]Credits[/b][/size]
+By DooDesch, [url=https://github.com/DooDesch-Mods/MMORPGTycoon2-QuestChains/blob/main/LICENSE.md]Quest Chains License[/url]. Uses nlohmann/json (MIT License). MMORPG Tycoon 2 is by VectorStorm. This is an independent community project. [url=https://github.com/DooDesch-Mods/MMORPGTycoon2-QuestChains]Source and changelog[/url]
+
+[size=2][color=#888888]Thanks to everyone who endorses, reports bugs or shares ideas. Tips toward server costs: [url=https://ko-fi.com/doodesch]ko-fi.com/doodesch[/url][/color][/size]
