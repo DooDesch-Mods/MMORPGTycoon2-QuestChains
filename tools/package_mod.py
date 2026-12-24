@@ -6,7 +6,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 MOD_ID = 'doodesch.quest-chains'
-DOCUMENTS = ('README.md', 'LICENSE.md', 'THIRD_PARTY_NOTICES.md', 'licenses/MT2Framework-LICENSE',
+DOCUMENTS = ('README.md', 'CHANGELOG.md', 'LICENSE.md', 'THIRD_PARTY_NOTICES.md', 'licenses/MT2Framework-LICENSE',
              'licenses/nlohmann-json-LICENSE.MIT')
 
 
