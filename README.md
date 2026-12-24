@@ -37,7 +37,7 @@ For a list of all chains and quest givers, choose **Back** in the window, or ope
 
 The list leaves out every quest that would close a circle, because then nobody could start either quest.
 
-![A click on another quest giver filters the list to its quests](assets/screenshots/pick.png)
+![A click on another quest giver filters the list to its quests](assets/screenshots/quests-tab.png)
 
 ![The quests of a giver in the Quest Chains window](assets/screenshots/giver.png)
 
