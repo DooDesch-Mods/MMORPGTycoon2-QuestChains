@@ -48,7 +48,7 @@ For all chains at once, open [b]Mods...[/b], select [b]Quest Chains[/b] and choo
 [list]
 [*]Chains are saved with each world. They stay in the save while the mod is off or removed.
 [*]For singleplayer worlds. The mod switches itself off in a co-op session.
-[*][b]Not tested in the game yet:[/b] the Start level buttons, the more compact window of version 0.2.0, and filtering the list by a click on a giver while you pick a quest.
+[*][b]Not tested in the game yet:[/b] the Start level buttons, and filtering the list by a click on a giver while you pick a quest.
 [/list]
 
 [size=5][b]Uninstall[/b][/size]

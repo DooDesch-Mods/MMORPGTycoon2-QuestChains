@@ -29,6 +29,9 @@ constexpr uintptr_t npc_vtable = 0x1748d20, quest_vtable = 0x1750fb0, toon_vtabl
 constexpr uintptr_t selection_manager = 0x13eb630, selection_vtable = 0x1726970;
 constexpr size_t selected_objects = 0x28;
 constexpr uintptr_t quest_manager = 0x13eb410, min_level = 0x4dc080, max_level = 0x4dc0e0;
+constexpr uintptr_t character_types = 0x13eb7a0, find_character_type = 0x9f4a0;
+constexpr int monster_types = 1;
+constexpr size_t goal_monster_type = 0x2d0, character_type_name = 0xa8;  // virtual functions
 struct Pin {
     uintptr_t rva;
     size_t length;
@@ -37,6 +40,7 @@ struct Pin {
 constexpr Pin pins[] = {
     {min_level, 88, "00f990fdeeda98ec204ce30d983d756b1c25f9b3d372f5ec66cba75a499bb54f"},
     {max_level, 88, "a6bca1c0d307b5b00ca672b9b7967d93812b0ca2ef55a954e6ffe51f36a2ba8c"},
+    {find_character_type, 39, "6c2580bee3659a900464da6d3605b5e2bd13f23760663ba4c6bc24ba909dd0cd"},
 };
 // Actor
 constexpr size_t uid = 0x18, name = 0x38, position = 0x110, region = 0x178;
@@ -76,6 +80,8 @@ using Collect = uint32_t (*)(void*, void*);
 using Goals = void* (*)(void*);
 using Cleanup = void (*)(void*);
 using Level = int32_t (*)(void*);
+using FindType = void* (*)(void*, int32_t, uint32_t);
+using TypeName = const void* (*)(void*);
 
 const MT2FW_Host* host = nullptr;
 MT2FW_MT2_RoutesV1 routes{};
@@ -229,6 +235,7 @@ struct Quest {
     uint64_t giver_uid = 0;
     Place place;
     std::string region;
+    std::string title;  // the name as the game shows it
     int low = 0, high = 0;
 };
 // A rule names its quests by place, because the game gives every object a new address and UID on load.
@@ -350,6 +357,23 @@ bool singleplayer() {
     return request("patches.status", Json::object()).at("authority").at("api.time.set").at("allowed").get<bool>();
 }
 
+// A quest name can hold a placeholder for the monster type of its target. The game fills it the same way.
+constexpr std::string_view monster_placeholder = "{monstertypename}";
+std::string title(const Place& place, const std::string& monster = "monster") {
+    auto name = place.quest.empty() ? std::string("Unnamed quest") : place.quest;
+    if (const auto start = name.find(monster_placeholder); start != std::string::npos) name.replace(start, monster_placeholder.size(), monster);
+    return name;
+}
+std::string monster_of(const void* quest) {
+    void* const goal = weak(quest, game::quest_goal, game::quest_goal_proxy);
+    void* const types = *reinterpret_cast<void**>(image + game::character_types);
+    if (!goal || !types) return "monster";
+    const auto type = reinterpret_cast<uint32_t (*)(void*)>(at<uintptr_t>(at<void*>(goal, 0), game::goal_monster_type))(goal);
+    void* const found = reinterpret_cast<FindType>(image + game::find_character_type)(types, game::monster_types, type);
+    if (!found) return "monster";
+    const auto name = text(reinterpret_cast<TypeName>(at<uintptr_t>(at<void*>(found, 0), game::character_type_name))(found), 0);
+    return name.empty() ? "monster" : name;
+}
 void read_quests() {
     quests.clear();
     const void* const manager = *reinterpret_cast<void**>(image + game::quest_manager);
@@ -374,6 +398,7 @@ void read_quests() {
             row.place = {text(giver, game::name), region ? at<int32_t>(region, game::region_id) : -1, at<float>(giver, game::position),
                          at<float>(giver, game::position + 8), slot, text(row.object, game::name)};
             row.region = region ? text(region, game::region_name) : std::string();
+            row.title = row.place.quest.find(monster_placeholder) == std::string::npos ? title(row.place) : title(row.place, monster_of(row.object));
             row.low = reinterpret_cast<Level>(image + game::min_level)(row.object);
             row.high = reinterpret_cast<Level>(image + game::max_level)(row.object);
             quests.push_back(std::move(row));
@@ -505,12 +530,9 @@ void follow_world() {
 
 // The window. Its state changes here take effect at the next update.
 std::string name_or(const std::string& name, const char* fallback) { return name.empty() ? fallback : name; }
-// The game fills this placeholder in its own windows, in the language of the player.
-std::string title(const Place& place) {
-    constexpr std::string_view placeholder = "{monstertypename}";
-    auto name = name_or(place.quest, "Unnamed quest");
-    if (const auto start = name.find(placeholder); start != std::string::npos) name.replace(start, placeholder.size(), "monster");
-    return name;
+std::string title_of(const Target& target) {
+    const auto* const quest = quest_at(target.object);
+    return quest ? quest->title : title(target.place);
 }
 std::string levels(const Quest& quest) {
     return quest.low == quest.high ? "level " + std::to_string(quest.low) : "levels " + std::to_string(quest.low) + "-" + std::to_string(quest.high);
@@ -522,7 +544,7 @@ bool matches(const Quest& quest, const std::string& filter) {
         return value;
     };
     const auto wanted = lower(filter);
-    for (const auto* field : {&quest.place.giver, &quest.place.quest, &quest.region})
+    for (const auto* field : {&quest.place.giver, &quest.title, &quest.region})
         if (lower(*field).find(wanted) != std::string::npos) return true;
     return false;
 }
@@ -553,7 +575,7 @@ void chain_overview(Json& children) {
         const auto* const later = quest_at(rule.quest.object);
         const auto* const first = rule.after ? quest_at(rule.after->object) : nullptr;
         if (!later || !first || ++chains > most_chains) continue;
-        children.push_back({{"type", "selectable"}, {"id", id_of("show", later->object)}, {"title", title(first->place) + "  >  " + title(later->place)},
+        children.push_back({{"type", "selectable"}, {"id", id_of("show", later->object)}, {"title", first->title + "  >  " + later->title},
                             {"subtitle", name_or(first->place.giver, "Unnamed giver") + ", " + name_or(first->region, "Unnamed region") + "  >  " +
                                              name_or(later->place.giver, "Unnamed giver") + ", " + name_or(later->region, "Unnamed region")}});
     }
@@ -595,7 +617,7 @@ void quest_editor(Json& children, const Quest& quest) {
     const int level = rule ? useful_level(rule->min_level, quest.low, quest.high) : 0;
     std::string opens = "No condition";
     if (chained) {
-        opens = std::string(quest.place.slot ? "Follows the quest above and waits for: " : "Waits for: ") + title(rule->after->place) + " from " + name_or(rule->after->place.giver, "Unnamed giver");
+        opens = std::string(quest.place.slot ? "Follows the quest above and waits for: " : "Waits for: ") + title_of(*rule->after) + " from " + name_or(rule->after->place.giver, "Unnamed giver");
         if (!quest_at(rule->after->object)) opens += " (missing, so it does not count)";
     } else if (quest.place.slot) {
         opens = "Follows the quest above";
@@ -607,7 +629,7 @@ void quest_editor(Json& children, const Quest& quest) {
         return result;
     };
     // Each quest takes two lines, so the usual five quests of a giver fit without scrolling.
-    auto head = Json::array({label(std::to_string(quest.place.slot + 1) + ". " + title(quest.place) + " (" + levels(quest) + ")")});
+    auto head = Json::array({label(std::to_string(quest.place.slot + 1) + ". " + quest.title + " (" + levels(quest) + ")")});
     if (chained) head.push_back(action("free", "Stop waiting", 150));
     head.push_back(action("pick", chained ? "Wait for another quest" : "Wait for a quest", 230));
     children.push_back(row_of(std::move(head)));
@@ -632,7 +654,7 @@ void quest_page(Json& children) {
 }
 void pick_page(Json& children, const Quest& quest) {
     children.push_back(button("cancel", "Back", 90));
-    children.push_back(label(title(quest.place) + " waits for which quest?", "heading"));
+    children.push_back(label(quest.title + " waits for which quest?", "heading"));
     children.push_back({{"type", "input"}, {"id", "pick_search"}, {"hint", "Search giver, quest or region"}, {"value", pick_search}});
     const auto graph = links();
     const int target = int(&quest - quests.data());
@@ -645,7 +667,7 @@ void pick_page(Json& children, const Quest& quest) {
         if (other.giver == quest.giver || !matches(other, pick_search) || depends_on(graph, int(i), target)) continue;
         if (++found > most_rows) continue;
         ++shown;
-        children.push_back({{"type", "selectable"}, {"id", id_of("choose", other.object)}, {"title", title(other.place)},
+        children.push_back({{"type", "selectable"}, {"id", id_of("choose", other.object)}, {"title", other.title},
                             {"subtitle", name_or(other.place.giver, "Unnamed giver") + ", " + name_or(other.region, "Unnamed region") + ", " + levels(other)}});
     }
     if (!found) children.push_back(label("No quest of another giver can come first.", "muted"));
@@ -686,7 +708,7 @@ void click(const std::string& id) {
         const auto* const later = quest_at(picking);
         if (!later) return log("warn", "The quest to change no longer exists");
         edit(*later).after = Target{quest->place, quest->object, quest->giver_uid};
-        log("info", "Rule: " + title(later->place) + " from " + later->place.giver + " opens after " + title(quest->place) + " from " + quest->place.giver);
+        log("info", "Rule: " + later->title + " from " + later->place.giver + " opens after " + quest->title + " from " + quest->place.giver);
         picking = nullptr;
     } else if (action == "free") {
         edit(*quest).after.reset();

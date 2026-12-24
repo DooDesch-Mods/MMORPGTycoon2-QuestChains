@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+### Fixed
+
+- Quests against monsters have the same name as in the Quests tab, for example **Kill the Spiders**. Before, the window said **Kill the monsters** for all of them.
+
 ## 0.2.0
 
 Requires MT2 Mod Framework 0.8.0.
