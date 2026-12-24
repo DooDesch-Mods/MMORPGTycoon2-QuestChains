@@ -1,0 +1,54 @@
+=== SUMMARY ===
+Make a quest wait for a quest of another quest giver, and stop level-ups from deleting your visitors' quests. Requires MT2 Mod Framework 0.7.2.
+
+=== DESCRIPTION ===
+[size=6][b]Quest Chains[/b][/size]
+[size=4]You decide which quest comes first.[/size]
+
+🛟 [b]Need help or found a bug?[/b] Get support at [url=https://support.doodesch.de/questchains]support.doodesch.de/questchains[/url].
+
+[img]https://raw.githubusercontent.com/DooDesch-Mods/MMORPGTycoon2-QuestChains/main/assets/brand/banner.png[/img]
+
+You plan a quest line through your world, and your visitors take the quests in any order they like. Then they level up, and the quest they were working on is gone. [b]Quest Chains[/b] fixes both.
+
+[size=5][b]What you get[/b][/size]
+[list]
+[*][b]Chains between quest givers.[/b] A quest opens only after the visitor finished a quest of another giver, also in another region. Visitors no longer walk to a giver whose next quest is still closed to them.[/*]
+[*][b]Level-ups keep quests.[/b] Visitors finish what they started, even when they level past it.[/*]
+[*][b]No repeats.[/b] Visitors remember the quests they finished.[/*]
+[*][b]Minimum level.[/b] Open a quest later inside its level range.[/*]
+[/list]
+The game already runs the quests of one giver in order. Quest names, targets and rewards stay in the [b]Quests[/b] tab of the giver, as before.
+
+[img]https://raw.githubusercontent.com/DooDesch-Mods/MMORPGTycoon2-QuestChains/main/assets/screenshots/chains.png[/img]
+
+[size=5][b]Install[/b][/size]
+Needs MMORPG Tycoon 2 game build 26719430 on Steam (Windows x64) and [url=https://www.nexusmods.com/mmorpgtycoon2/mods/25]MT2 Mod Framework[/url] 0.7.2 or later.
+
+[list=1]
+[*]Install MT2 Mod Framework.[/*]
+[*]Install the Quest Chains ZIP with the [url=https://www.nexusmods.com/site/mods/2465]Vortex extension[/url]. By hand: put the folder [font=Courier New]doodesch.quest-chains[/font] into [font=Courier New]mods[/font] in your Framework profile.[/*]
+[*]Start the game and load a world.[/*]
+[/list]
+
+[size=5][b]Make a chain[/b][/size]
+[list=1]
+[*]Open [b]Mods...[/b] in the game menu, select [b]Quest Chains[/b] and choose [b]Open Quest Chains[/b].[/*]
+[*]Choose the quest giver whose quest has to wait.[/*]
+[*]Choose [b]Choose quest[/b] on that quest, then pick the quest that comes first.[/*]
+[/list]
+[img]https://raw.githubusercontent.com/DooDesch-Mods/MMORPGTycoon2-QuestChains/main/assets/screenshots/giver.png[/img]
+
+[size=5][b]Good to know[/b][/size]
+[list]
+[*]Chains are saved with each world.[/*]
+[*]A closed quest also holds back the quests below it at the same giver.[/*]
+[*]A visitor who is too high for the first quest skips it. Nobody gets locked out.[/*]
+[*]Works in singleplayer worlds. It switches itself off in a co-op session.[/*]
+[*]To remove it, close the game and delete the folder. Your world still loads.[/*]
+[/list]
+
+[size=5][b]Links[/b][/size]
+[url=https://github.com/DooDesch-Mods/MMORPGTycoon2-QuestChains]Source code[/url] - [url=https://mods.doodesch.de]Discord[/url]
+
+[size=2][color=#888888]Thanks to everyone who endorses, reports bugs or shares ideas. Tips toward server costs: [url=https://ko-fi.com/doodesch]ko-fi.com/doodesch[/url][/color][/size]
