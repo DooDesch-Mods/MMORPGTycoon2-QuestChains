@@ -16,11 +16,11 @@ You plan a quest line through your world, and your visitors take the quests in a
 [*][b]Chains between quest givers.[/b] A quest opens only after the visitor finished a quest of another giver, also in another region. Visitors no longer walk to a giver whose next quest is still closed to them.[/*]
 [*][b]Level-ups keep quests.[/b] Visitors finish what they started, even when they level past it.[/*]
 [*][b]No repeats.[/b] Visitors remember the quests they finished.[/*]
-[*][b]Minimum level.[/b] Open a quest later inside its level range.[/*]
+[*][b]Start level.[/b] Open a quest later inside its level range.[/*]
 [/list]
 The game already runs the quests of one giver in order. Quest names, targets and rewards stay in the [b]Quests[/b] tab of the giver, as before.
 
-[img]https://raw.githubusercontent.com/DooDesch-Mods/MMORPGTycoon2-QuestChains/main/assets/screenshots/chains.png[/img]
+[img]https://raw.githubusercontent.com/DooDesch-Mods/MMORPGTycoon2-QuestChains/main/assets/screenshots/scene.png[/img]
 
 [size=5][b]Install[/b][/size]
 Needs MMORPG Tycoon 2 game build 26719430 on Steam (Windows x64) and [url=https://www.nexusmods.com/mmorpgtycoon2/mods/25]MT2 Mod Framework[/url] 0.7.2 or later.
@@ -34,18 +34,17 @@ Needs MMORPG Tycoon 2 game build 26719430 on Steam (Windows x64) and [url=https:
 [size=5][b]Make a chain[/b][/size]
 [list=1]
 [*]Open [b]Mods...[/b] in the game menu, select [b]Quest Chains[/b] and choose [b]Open Quest Chains[/b].[/*]
-[*]Choose the quest giver whose quest has to wait.[/*]
-[*]Choose [b]Choose quest[/b] on that quest, then pick the quest that comes first.[/*]
+[*]Click the quest giver in your world whose quest has to wait. The window follows your selection.[/*]
+[*]Choose [b]Wait for a quest[/b] on that quest, then pick the quest that comes first.[/*]
 [/list]
-[img]https://raw.githubusercontent.com/DooDesch-Mods/MMORPGTycoon2-QuestChains/main/assets/screenshots/giver.png[/img]
-
 [size=5][b]Good to know[/b][/size]
 [list]
-[*]Chains are saved with each world.[/*]
+[*]Chains are saved with each world. [b]Stop waiting[/b] removes one, the quest itself stays.[/*]
+[*]Keeping quests and no repeats are on by default. Switch them off in the settings of Quest Chains in the Mods window.[/*]
 [*]A closed quest also holds back the quests below it at the same giver.[/*]
 [*]A visitor who is too high for the first quest skips it. Nobody gets locked out.[/*]
 [*]Works in singleplayer worlds. It switches itself off in a co-op session.[/*]
-[*]To remove it, close the game and delete the folder. Your world still loads.[/*]
+[*]To remove it, close the game and delete the folder. Your world still loads. If you save it without the mod, its chains are lost.[/*]
 [/list]
 
 [size=5][b]Links[/b][/size]

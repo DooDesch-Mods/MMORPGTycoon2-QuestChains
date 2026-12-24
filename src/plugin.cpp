@@ -26,6 +26,8 @@ constexpr const char* mod_id = "doodesch.quest-chains";
 // Layout of MT2.exe, Steam build 26719430.
 namespace game {
 constexpr uintptr_t npc_vtable = 0x1748d20, quest_vtable = 0x1750fb0, toon_vtable = 0x174b230;
+constexpr uintptr_t selection_manager = 0x13eb630, selection_vtable = 0x1726970;
+constexpr size_t selected_objects = 0x28;
 constexpr uintptr_t quest_manager = 0x13eb410, min_level = 0x4dc080, max_level = 0x4dc0e0;
 struct Pin {
     uintptr_t rva;
@@ -248,6 +250,7 @@ bool world_open = false, blocked = false, window_open = false;
 uint64_t next_check = 0, next_report = 0;
 std::string last_failure, last_report, search, pick_search;
 void *selected_giver = nullptr, *picking = nullptr;
+void* world_selection = nullptr;  // the quest giver that the player selected in the game
 
 Json request(const char* operation, const Json& arguments) {
     static std::vector<char> output(4 * 1024 * 1024);  // the smallest buffer the framework accepts
@@ -478,6 +481,26 @@ void refresh() {
     publish();
 }
 
+// The only quest giver among the objects that the player selected in the world.
+void* giver_in_world() {
+    const void* const manager = *reinterpret_cast<void**>(image + game::selection_manager);
+    if (!manager || at<uintptr_t>(manager, 0) != image + game::selection_vtable) return nullptr;
+    const auto& selected = at<Array>(manager, game::selected_objects);
+    if (selected.count != 1) return nullptr;
+    const auto found = std::find_if(quests.begin(), quests.end(), [&](const Quest& row) { return row.giver == selected.data[0]; });
+    return found != quests.end() ? found->giver : nullptr;
+}
+// A click on a quest giver in the world does the same as a click in the list.
+void follow_world() {
+    void* const giver = giver_in_world();
+    if (giver == std::exchange(world_selection, giver) || !giver) return;
+    if (quest_at(picking)) {
+        if (quest_at(picking)->giver != giver) pick_search = text(giver, game::name);
+    } else {
+        selected_giver = giver;
+    }
+}
+
 // The window. Its state changes here take effect at the next update.
 std::string name_or(const std::string& name, const char* fallback) { return name.empty() ? fallback : name; }
 // The game fills this placeholder in its own windows, in the language of the player.
@@ -520,15 +543,10 @@ std::vector<Link> links() {
 }
 constexpr size_t most_rows = 40;
 
-Json toggle(const char* id, const char* name, bool value) {
-    auto result = button(id, std::string(name) + (value ? ": on" : ": off"));
-    result["selected"] = value;
-    return result;
-}
 void chain_overview(Json& children) {
     constexpr size_t most_chains = 20;
     size_t chains = 0;
-    children.push_back(label("Your chains", "heading"));
+    children.push_back(label("Quests that wait for another giver", "heading"));
     for (const auto& rule : rules) {
         const auto* const later = quest_at(rule.quest.object);
         const auto* const first = rule.after ? quest_at(rule.after->object) : nullptr;
@@ -537,16 +555,16 @@ void chain_overview(Json& children) {
                             {"subtitle", name_or(first->place.giver, "Unnamed giver") + ", " + name_or(first->region, "Unnamed region") + "  >  " +
                                              name_or(later->place.giver, "Unnamed giver") + ", " + name_or(later->region, "Unnamed region")}});
     }
-    if (!chains) children.push_back(label("None yet. Choose the quest giver whose quest has to wait.", "muted"));
+    if (!chains) children.push_back(label("None yet.", "muted"));
     if (chains > most_chains) children.push_back(label(std::to_string(chains - most_chains) + " more", "muted"));
     children.push_back(label("Since the game started: " + std::to_string(saved_rows) + " quests kept after level-ups, " + std::to_string(hidden) + " trips to closed quests avoided", "muted"));
     children.push_back({{"type", "separator"}});
 }
 // The window shows one page at a time, straight in its root panel, so it needs only one scrollbar.
 void giver_page(Json& children) {
-    children.push_back(row_of({toggle("keep", "Keep quests after a level-up", kept.running), toggle("once", "Never repeat a finished quest", kept.finished)}));
     chain_overview(children);
     children.push_back(label("Quest givers", "heading"));
+    children.push_back(label("Click a quest giver in the world or choose one here.", "muted"));
     children.push_back({{"type", "input"}, {"id", "search"}, {"hint", "Search giver, quest or region"}, {"value", search}});
     size_t shown = 0, found = 0;
     for (size_t i = 0; i < quests.size();) {
@@ -574,22 +592,28 @@ void quest_editor(Json& children, const Quest& quest) {
     const bool chained = rule && rule->after;
     const int level = rule ? useful_level(rule->min_level, quest.low, quest.high) : 0;
     children.push_back(label(std::to_string(quest.place.slot + 1) + ". " + title(quest.place) + " (" + levels(quest) + ")"));
-    std::string opens = "Opens right away";
+    std::string opens = "No condition";
     if (chained) {
-        opens = "Opens after: " + title(rule->after->place) + " from " + name_or(rule->after->place.giver, "Unnamed giver");
+        opens = std::string(quest.place.slot ? "Follows the quest above and waits for: " : "Waits for: ") + title(rule->after->place) + " from " + name_or(rule->after->place.giver, "Unnamed giver");
         if (!quest_at(rule->after->object)) opens += " (missing, so it does not count)";
     } else if (quest.place.slot) {
-        opens = "Opens after the quest above";
+        opens = "Follows the quest above";
     }
     if (level) opens += ", from level " + std::to_string(level);
     children.push_back(label(opens, chained || level ? "success" : "muted"));
-    const auto action = [&](const char* name, const char* text, bool enabled) {
-        auto result = button(id_of(name, quest.object), text);
+    const auto action = [&](const char* name, const char* text, double width, bool enabled = true) {
+        auto result = button(id_of(name, quest.object), text, width);
         result["disabled"] = !enabled;
         return result;
     };
-    children.push_back(row_of({action("pick", chained ? "Change quest" : "Choose quest", true), action("free", "Remove quest", chained),
-                               action("less", "Level -", level > 0), action("more", "Level +", std::max(level, int(quest.low)) < quest.high)}));
+    auto actions = Json::array({action("pick", chained ? "Wait for another quest" : "Wait for a quest", 230)});
+    if (chained) actions.push_back(action("free", "Stop waiting", 150));
+    // The target sets the level range, so a quest for a single level has nothing to choose.
+    if (quest.low < quest.high) {
+        actions.push_back(action("less", "Start level -", 140, level > 0));
+        actions.push_back(action("more", "Start level +", 140, std::max(level, quest.low) < quest.high));
+    }
+    children.push_back(row_of(std::move(actions)));
     children.push_back({{"type", "separator"}});
 }
 void quest_page(Json& children) {
@@ -604,7 +628,7 @@ void quest_page(Json& children) {
 }
 void pick_page(Json& children, const Quest& quest) {
     children.push_back(button("cancel", "Back", 90));
-    children.push_back(label("Which quest comes before " + title(quest.place) + "?", "heading"));
+    children.push_back(label(title(quest.place) + " waits for which quest?", "heading"));
     children.push_back({{"type", "input"}, {"id", "pick_search"}, {"hint", "Search giver, quest or region"}, {"value", pick_search}});
     const auto graph = links();
     const int target = int(&quest - quests.data());
@@ -629,13 +653,7 @@ Rule& edit(const Quest& quest) {
     rules.push_back({{quest.place, quest.object, quest.giver_uid}, {}, 0});
     return rules.back();
 }
-void set_option(const char* key, bool& value) {
-    value = !value;
-    request("config.set", {{"key", key}, {"value", value}});
-}
 void click(const std::string& id) {
-    if (id == "keep") return set_option("keep_quests", kept.running);
-    if (id == "once") return set_option("quests_once", kept.finished);
     if (id == "back") {
         selected_giver = nullptr;
         return;
@@ -676,13 +694,17 @@ void click(const std::string& id) {
 }
 void MT2FW_CALL on_render(void*, const char*, size_t) {
     try {
-        if (request("ui.app", {{"id", "main"}, {"title", "Quest Chains"}}).at("open_requested").get<bool>()) window_open = true;
+        if (request("ui.app", {{"id", "main"}, {"title", "Quest Chains"}}).at("open_requested").get<bool>()) {
+            window_open = true;
+            world_selection = nullptr;  // open at the giver that is selected now
+        }
         if (!window_open) return;
         Json content = Json::array();
         if (!last_failure.empty()) content.push_back(label(last_failure, "error"));
         else if (!world_open) content.push_back(label("Load a world first.", "muted"));
         else if (blocked) content.push_back(label("Quest chains are off in co-op sessions.", "muted"));
         else {
+            follow_world();
             if (const auto* const quest = quest_at(picking)) pick_page(content, *quest);
             else if (selected_giver) quest_page(content);
             else giver_page(content);
@@ -726,7 +748,7 @@ void close_world() {
     quests.clear();
     rules.clear();
     stored = Json::array();
-    selected_giver = picking = nullptr;
+    selected_giver = picking = world_selection = nullptr;
 }
 void MT2FW_CALL on_world_leave(void*, const char*, size_t) { close_world(); }
 void MT2FW_CALL on_world_ready(void*, const char*, size_t) {

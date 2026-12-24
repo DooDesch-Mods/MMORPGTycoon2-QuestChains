@@ -1,4 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS mod.json)
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/mod.json" MANIFEST)
 string(JSON MOD_VERSION GET "${MANIFEST}" version)
 project(MT2QuestChains VERSION ${MOD_VERSION} LANGUAGES CXX)

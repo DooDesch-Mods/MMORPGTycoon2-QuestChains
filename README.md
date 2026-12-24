@@ -9,13 +9,13 @@ The game already runs the quests of one quest giver in order. Quest Chains adds 
 ## What it does
 
 - **Chains between quest givers:** a quest opens only after the visitor finished a quest of another giver, also in another region. Visitors do not walk to a giver whose next quest is still closed to them.
-- **Minimum level:** a quest opens later inside the level range that the game takes from the quest target.
+- **Start level:** a quest opens later inside the level range that the game takes from the quest target. Quests for a single level have no such setting.
 - **Keep quests after a level-up:** the game deletes a running quest when a visitor levels past it. With this option on, the visitor finishes it.
 - **Never repeat a finished quest:** the game forgets finished quests at a level-up, and the visitor can take them again. With this option on, it remembers them.
 
 Quest names, targets, kill counts and rewards stay in the Quests tab of the quest giver, where the game already lets you edit them.
 
-Rules are saved with each world. Both options are on after the installation and can be switched off in the window.
+Rules are saved with each world. **Keep quests after a level-up** and **Never repeat a finished quest** are on after the installation. Switch them off in the settings of Quest Chains in the Mods window.
 
 ## Install
 
@@ -28,12 +28,14 @@ Requires Windows x64, the Steam version of MMORPG Tycoon 2 and [MT2 Mod Framewor
 ## Make a chain
 
 1. Open **Mods...** in the game menu, select **Quest Chains** and choose **Open Quest Chains**.
-2. Choose a quest giver.
-3. Choose **Choose quest** on the quest that comes later, then pick the quest that comes first.
+2. Click the quest giver in the world whose quest has to wait. The window follows your selection. You can also choose the giver in the list.
+3. Choose **Wait for a quest** on that quest, then pick the quest that comes first. A click on another quest giver in the world shows only the quests of that giver.
+
+**Stop waiting** removes the condition. The quest itself stays.
 
 The list leaves out every quest that would close a circle, because then nobody could start either quest.
 
-![A quest giver whose first quest waits for another giver](assets/screenshots/giver.png)
+![Visitors gather around a quest giver](assets/screenshots/scene.png)
 
 ## Good to know
 
@@ -43,6 +45,7 @@ The list leaves out every quest that would close a circle, because then nobody c
 - Visitors keep quests they already have when you add a rule.
 - Quest Chains works in singleplayer worlds. It switches itself off in a co-op session.
 - To remove the mod, close the game and delete the folder `doodesch.quest-chains`. Your world still loads.
+- If you save a world while Quest Chains is off or removed, the chains of that world are lost.
 
 ## Build
 
