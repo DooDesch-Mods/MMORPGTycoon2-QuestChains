@@ -45,7 +45,7 @@ The list leaves out every quest that would close a circle, because then nobody c
 - Visitors keep quests they already have when you add a rule.
 - Quest Chains works in singleplayer worlds. It switches itself off in a co-op session.
 - To remove the mod, close the game and delete the folder `doodesch.quest-chains`. Your world still loads.
-- If you save a world while Quest Chains is off or removed, the chains of that world are lost.
+- Chains stay in the save while Quest Chains is off or removed. This needs MT2 Mod Framework 0.7.4 or later; older versions drop them when you save.
 
 ## Build
 
