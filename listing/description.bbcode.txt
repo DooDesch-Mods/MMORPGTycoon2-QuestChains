@@ -1,13 +1,11 @@
-[size=6][b]Quest Chains[/b][/size]
+[size=6][b]MT2 Quest Chains[/b][/size]
 You plan a quest line, and your visitors take the quests in any order they like. Then they level up and lose the quest they were working on. This mod fixes both.
 
 🛟 [b]Need help or found a bug?[/b] Get support at [url=https://support.doodesch.de/questchains]support.doodesch.de/questchains[/url].
 
 [url=https://mods.doodesch.de][img]https://mods.doodesch.de/img/badge.png[/img][/url]
 
-[img]https://raw.githubusercontent.com/DooDesch-Mods/MMORPGTycoon2-QuestChains/main/assets/screenshots/scene.png[/img]
-
-[img]https://raw.githubusercontent.com/DooDesch-Mods/MMORPGTycoon2-QuestChains/main/assets/screenshots/quests-tab.png[/img]
+[img]https://raw.githubusercontent.com/DooDesch-Mods/MMORPGTycoon2-QuestChains/main/assets/brand/banner.png[/img]
 
 [size=5][b]What it does[/b][/size]
 [list]
@@ -34,17 +32,19 @@ You still edit names, targets and rewards in the [b]Quests[/b] tab of the giver.
 [/list]
 By hand: extract the folder [font=Courier New]doodesch.quest-chains[/font] into [font=Courier New]mods[/font] in your Framework profile.
 
-[size=5][b]Usage[/b][/size]
+[size=5][b]How to use[/b][/size]
 [list=1]
 [*]Click the quest giver in your world whose quest has to wait, and open the [b]Quests[/b] tab.
 [*]Choose [b]Quest Chains...[/b] below the quest list.
 [*]Choose [b]Wait for a quest[/b] on that quest, then pick the quest that comes first.
 [/list]
+[img]https://raw.githubusercontent.com/DooDesch-Mods/MMORPGTycoon2-QuestChains/main/listing/quests-tab.jpg[/img]
+
 For all chains at once, open [b]Mods...[/b], select [b]Quest Chains[/b] and choose [b]Open Quest Chains[/b].
 
 [b]Stop waiting[/b] removes the chain, the quest itself stays. A closed quest also holds back the quests below it at the same giver. A visitor who is too high for the first quest skips it.
 
-[size=5][b]Compatibility[/b][/size]
+[size=5][b]Good to know[/b][/size]
 [list]
 [*]Chains are saved with each world. They stay in the save while the mod is off or removed.
 [*]For singleplayer worlds. The mod switches itself off in a co-op session.
