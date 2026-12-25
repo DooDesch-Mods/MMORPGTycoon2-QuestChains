@@ -847,8 +847,8 @@ extern "C" MT2FW_EXPORT int MT2FW_CALL MT2FW_PluginLoad(const MT2FW_Host* api) {
     if (!api || api->size < sizeof *api || api->abi_version != MT2FW_ABI_VERSION) return 0;
     host = api;
     try {
-        request("config.define", {{"key", "keep_quests"}, {"schema", {{"type", "boolean"}, {"default", true}, {"label", "Keep quests after a level-up"}}}});
-        request("config.define", {{"key", "quests_once"}, {"schema", {{"type", "boolean"}, {"default", true}, {"label", "Never repeat a finished quest"}}}});
+        request("config.define", {{"key", "keep_quests"}, {"schema", {{"type", "boolean"}, {"default", true}, {"label", "Keep quests after a level-up"}, {"description", "A visitor finishes a running quest even after levelling past it."}}}});
+        request("config.define", {{"key", "quests_once"}, {"schema", {{"type", "boolean"}, {"default", true}, {"label", "Never repeat a finished quest"}, {"description", "Visitors remember their finished quests after a level-up."}}}});
         tab_added = request("ui.add_rows", {{"place", "npc.quests"}, {"rows", {{{"id", "state"}, {"type", "text"}},
                                                                                  {{"id", "open"}, {"type", "button"}, {"text", "Quest Chains..."}}}}}).get<bool>();
         if (!tab_added) log("warn", "Other mods use all rows of the Quests tab. Open Quest Chains from the Mods window.");
