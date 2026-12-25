@@ -1,7 +1,7 @@
 [size=6][b]MT2 Quest Chains[/b][/size]
 You plan a quest line, and your visitors take the quests in any order they like. Then they level up and lose the quest they were working on. This mod fixes both.
 
-🛟 [b]Need help or found a bug?[/b] Get support at [url=https://support.doodesch.de/questchains]support.doodesch.de/questchains[/url].
+🛟 [b]Need help or found a bug?[/b] Get support at [url=https://support.doodesch.de/mmorpgtycoon2-questchains]support.doodesch.de/mmorpgtycoon2-questchains[/url].
 
 [url=https://mods.doodesch.de][img]https://mods.doodesch.de/img/badge.png[/img][/url]
 
