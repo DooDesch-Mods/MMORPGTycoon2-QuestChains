@@ -1,6 +1,6 @@
 # Quest Chains
 
-> 🛟 **Need help or found a bug?** Get support at [support.doodesch.de/questchains](https://support.doodesch.de/questchains).
+> 🛟 **Need help or found a bug?** Get support at [support.doodesch.de/mmorpgtycoon2-questchains](https://support.doodesch.de/mmorpgtycoon2-questchains).
 
 ![Quest Chains - One quest waits for another](assets/brand/banner.png)
 
