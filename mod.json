@@ -2,6 +2,7 @@
   "id": "doodesch.quest-chains",
   "name": "Quest Chains",
   "description": "Decide which quest comes first: chain quests across quest givers, set a start level and stop level-ups from deleting quests.",
+  "icon": "icon-quest_giver",
   "version": "0.2.1",
   "api_version": "1.5.0",
   "type": "native",
